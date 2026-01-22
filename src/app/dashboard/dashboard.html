@@ -1,0 +1,37 @@
+<div class="p-6 bg-white rounded-lg shadow">
+  <h2 class="text-2xl font-bold mb-4">My Tasks</h2>
+
+  <div class="flex gap-2 mb-4">
+    <input
+       [(ngModel)]="newTaskName"
+       placeholder="Add a new task..."
+       class="border p-2 rounded flex-1"
+    />
+    <button (click)="add()" class="bg-blue-600 text-white px-4 rounded hover:bg-blue-700">
+      Add
+    </button>
+  </div>
+
+  <ul class="space-y-2">
+    @for (task of tasks(); track task) {
+      <li class="p-3 bg-gray-50 border rounded flex justify-between">
+         {{ task }}
+      </li>
+    } @empty {
+      <p class="text-gray-500 italic">You are all caught up!</p>
+    }
+  </ul>
+</div>
+
+<div class="bg-white p-4 rounded-lg shadow mt-6">
+  <h3 class="text-lg font-bold mb-4">Productivity Overview</h3>
+  <div class="flex justify-center">
+    <canvas baseChart
+      [type]="'pie'"
+      [datasets]="pieChartDatasets"
+      [labels]="pieChartLabels"
+      [options]="pieChartOptions"
+      [legend]="pieChartLegend">
+    </canvas>
+  </div>
+</div>
