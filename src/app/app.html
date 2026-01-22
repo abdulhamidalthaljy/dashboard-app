@@ -1,14 +1,10 @@
-<div class="flex h-screen bg-gray-100">
+<div
+  class="flex h-screen transition-colors duration-300"
+  [class]="settings.darkMode() ? 'bg-gray-900' : 'bg-gray-100'"
+>
+  <app-sidebar />
 
-  @if (showSidebar()) {
-    <app-sidebar />
-  }
-
-  <div class="flex-1 flex flex-col">
-    <button (click)="toggleSidebar()" class="bg-blue-500 text-white p-2">
-       Toggle Menu
-    </button>
-
+  <div class="flex-1 flex flex-col overflow-hidden">
     <app-header />
     <main class="p-6 flex-1 overflow-auto">
       <router-outlet />

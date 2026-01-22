@@ -1,37 +1,136 @@
-<div class="p-6 bg-white rounded-lg shadow">
-  <h2 class="text-2xl font-bold mb-4">My Tasks</h2>
-
-  <div class="flex gap-2 mb-4">
-    <input
-       [(ngModel)]="newTaskName"
-       placeholder="Add a new task..."
-       class="border p-2 rounded flex-1"
-    />
-    <button (click)="add()" class="bg-blue-600 text-white px-4 rounded hover:bg-blue-700">
-      Add
-    </button>
+<div class="space-y-6">
+  <!-- Stats Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+    @for (stat of statsCards(); track stat.label) {
+      <div class="rounded-2xl p-6 text-white bg-gradient-to-br shadow-lg hover:shadow-xl transition-shadow"
+           [class]="stat.color">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-white/80 text-sm">{{ stat.label }}</p>
+            <p class="text-3xl font-bold mt-1">{{ stat.value }}</p>
+          </div>
+          <span class="text-4xl opacity-80">{{ stat.icon }}</span>
+        </div>
+      </div>
+    }
   </div>
 
-  <ul class="space-y-2">
-    @for (task of tasks(); track task) {
-      <li class="p-3 bg-gray-50 border rounded flex justify-between">
-         {{ task }}
-      </li>
-    } @empty {
-      <p class="text-gray-500 italic">You are all caught up!</p>
-    }
-  </ul>
-</div>
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Task List -->
+    <div class="lg:col-span-2 rounded-2xl shadow-lg overflow-hidden"
+         [class]="settings.darkMode() ? 'bg-gray-800' : 'bg-white'">
+      <div class="p-6 border-b" [class]="settings.darkMode() ? 'border-gray-700' : 'border-gray-200'">
+        <h2 class="text-xl font-bold" [class]="settings.darkMode() ? 'text-white' : 'text-gray-800'">
+           My Tasks
+        </h2>
+      </div>
 
-<div class="bg-white p-4 rounded-lg shadow mt-6">
-  <h3 class="text-lg font-bold mb-4">Productivity Overview</h3>
-  <div class="flex justify-center">
-    <canvas baseChart
-      [type]="'pie'"
-      [datasets]="pieChartDatasets"
-      [labels]="pieChartLabels"
-      [options]="pieChartOptions"
-      [legend]="pieChartLegend">
-    </canvas>
+      <!-- Add Task Form -->
+      <div class="p-4 border-b" [class]="settings.darkMode() ? 'border-gray-700 bg-gray-750' : 'border-gray-100 bg-gray-50'">
+        <div class="flex gap-3">
+          <input
+             [(ngModel)]="newTaskName"
+             (keyup.enter)="add()"
+             placeholder="What needs to be done?"
+             class="flex-1 px-4 py-3 rounded-xl border focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+             [class]="settings.darkMode() ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' : 'bg-white border-gray-200'"
+          />
+          <select 
+            [(ngModel)]="selectedPriority"
+            class="px-4 py-3 rounded-xl border cursor-pointer"
+            [class]="settings.darkMode() ? 'bg-gray-700 border-gray-600 text-white' : 'bg-white border-gray-200'">
+            <option value="low"> Low</option>
+            <option value="medium"> Medium</option>
+            <option value="high"> High</option>
+          </select>
+          <button (click)="add()" 
+                  class="px-6 py-3 bg-gradient-to-r from-indigo-500 to-purple-500 text-white rounded-xl font-medium hover:from-indigo-600 hover:to-purple-600 transition-all shadow-md hover:shadow-lg">
+            Add
+          </button>
+        </div>
+      </div>
+
+      <!-- Task List -->
+      <div class="divide-y" [class]="settings.darkMode() ? 'divide-gray-700' : 'divide-gray-100'">
+        @for (task of tasks(); track task.id) {
+          <div class="p-4 flex items-center gap-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors group"
+               [class.opacity-60]="task.completed">
+            <!-- Checkbox -->
+            <button (click)="toggleTask(task.id)" 
+                    class="w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all"
+                    [class]="task.completed ? 'bg-green-500 border-green-500 text-white' : 'border-gray-300 hover:border-indigo-500'">
+              @if (task.completed) {
+                <span class="text-sm"></span>
+              }
+            </button>
+            
+            <!-- Task Content -->
+            <div class="flex-1 min-w-0">
+              <p class="font-medium truncate" 
+                 [class]="task.completed ? 'line-through text-gray-400' : (settings.darkMode() ? 'text-white' : 'text-gray-800')">
+                {{ task.title }}
+              </p>
+            </div>
+
+            <!-- Priority Badge -->
+            <span class="px-3 py-1 text-xs font-medium rounded-full border"
+                  [class]="getPriorityColor(task.priority)">
+              {{ task.priority }}
+            </span>
+
+            <!-- Delete Button -->
+            <button (click)="deleteTask(task.id)" 
+                    class="opacity-0 group-hover:opacity-100 p-2 text-red-500 hover:bg-red-50 rounded-lg transition-all">
+              
+            </button>
+          </div>
+        } @empty {
+          <div class="p-12 text-center">
+            <span class="text-6xl"></span>
+            <p class="mt-4 text-gray-500">No tasks yet! Add one above.</p>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Chart Section -->
+    <div class="rounded-2xl shadow-lg p-6"
+         [class]="settings.darkMode() ? 'bg-gray-800' : 'bg-white'">
+      <h3 class="text-lg font-bold mb-6" [class]="settings.darkMode() ? 'text-white' : 'text-gray-800'">
+         Productivity Overview
+      </h3>
+      <div class="flex justify-center">
+        @if (tasksService.totalTasks() > 0) {
+          <canvas baseChart
+            [type]="'pie'"
+            [datasets]="pieChartDatasets()"
+            [labels]="pieChartLabels()"
+            [options]="pieChartOptions"
+            [legend]="pieChartLegend"
+            style="max-height: 250px;">
+          </canvas>
+        } @else {
+          <div class="text-center py-12 text-gray-500">
+            <span class="text-4xl"></span>
+            <p class="mt-2">Add tasks to see your stats</p>
+          </div>
+        }
+      </div>
+      
+      <!-- Quick Stats -->
+      <div class="mt-6 pt-6 border-t" [class]="settings.darkMode() ? 'border-gray-700' : 'border-gray-200'">
+        <div class="flex justify-between text-sm">
+          <span [class]="settings.darkMode() ? 'text-gray-400' : 'text-gray-500'">Productivity Score</span>
+          <span class="font-bold" [class]="settings.darkMode() ? 'text-white' : 'text-gray-800'">
+            {{ tasksService.completionRate() }}%
+          </span>
+        </div>
+        <div class="mt-2 h-2 bg-gray-200 rounded-full overflow-hidden" [class]="settings.darkMode() ? 'bg-gray-700' : ''">
+          <div class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-500"
+               [style.width.%]="tasksService.completionRate()">
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>

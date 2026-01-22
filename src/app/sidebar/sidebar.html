@@ -1,7 +1,54 @@
-<div class="bg-gray-800 text-white w-64 h-screen p-4 flex flex-col">
-  <h2 class="text-2xl font-bold mb-6">My App</h2>
-  <nav class="flex flex-col space-y-2">
-    <a routerLink="/dashboard" class="p-2 hover:bg-gray-700 rounded cursor-pointer">Dashboard</a>
-    <a routerLink="/settings" class="p-2 hover:bg-gray-700 rounded cursor-pointer">Settings</a>
+<aside 
+  class="h-screen flex flex-col transition-all duration-300 ease-in-out"
+  [class]="settings.darkMode() ? 'bg-gray-900 text-gray-100' : 'bg-gradient-to-b from-indigo-900 to-purple-900 text-white'"
+  [class.w-64]="!settings.sidebarCollapsed()"
+  [class.w-20]="settings.sidebarCollapsed()">
+  
+  <!-- Logo Section -->
+  <div class="p-4 border-b border-white/10">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-2xl">
+        
+      </div>
+      @if (!settings.sidebarCollapsed()) {
+        <div>
+          <h1 class="font-bold text-lg">TaskFlow</h1>
+          <p class="text-xs text-white/60">Productivity Hub</p>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="flex-1 p-4">
+    <ul class="space-y-2">
+      @for (item of navItems; track item.path) {
+        <li>
+          <a 
+            [routerLink]="item.path" 
+            routerLinkActive="bg-white/20 shadow-lg"
+            class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/10 transition-all duration-200 group"
+            [class.justify-center]="settings.sidebarCollapsed()">
+            <span class="text-xl group-hover:scale-110 transition-transform">{{ item.icon }}</span>
+            @if (!settings.sidebarCollapsed()) {
+              <span class="font-medium">{{ item.label }}</span>
+            }
+          </a>
+        </li>
+      }
+    </ul>
   </nav>
-</div>
+
+  <!-- Bottom Section -->
+  <div class="p-4 border-t border-white/10">
+    <button 
+      (click)="settings.toggleSidebar()"
+      class="w-full p-3 rounded-xl hover:bg-white/10 transition-all flex items-center gap-3"
+      [class.justify-center]="settings.sidebarCollapsed()">
+      <span class="text-xl">{{ settings.sidebarCollapsed() ? '' : '' }}</span>
+      @if (!settings.sidebarCollapsed()) {
+        <span class="text-sm">Collapse</span>
+      }
+    </button>
+  </div>
+</aside>

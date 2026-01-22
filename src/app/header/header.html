@@ -1,5 +1,83 @@
-<header class="bg-white shadow p-4 flex justify-between items-center border-b">
-  <h1 class="text-xl font-semibold">{{ title() }}</h1>
-  <span class="text-gray-600">Weather: {{ weather() }}</span>
-  <button class="text-gray-500 hover:text-black">Profile</button>
+<header 
+  class="px-6 py-4 flex justify-between items-center border-b transition-colors duration-300"
+  [class]="settings.darkMode() ? 'bg-gray-800 border-gray-700 text-white' : 'bg-white border-gray-200'">
+  
+  <!-- Left: Greeting -->
+  <div>
+    <h1 class="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+      {{ settings.greeting() }}
+    </h1>
+    <p class="text-sm" [class]="settings.darkMode() ? 'text-gray-400' : 'text-gray-500'">
+      {{ formatTime(currentTime()) }}  {{ weather() }}
+    </p>
+  </div>
+
+  <!-- Right: Actions -->
+  <div class="flex items-center gap-4">
+    <!-- Task Summary -->
+    <div class="hidden md:flex items-center gap-2 px-4 py-2 rounded-full" 
+         [class]="settings.darkMode() ? 'bg-gray-700' : 'bg-gray-100'">
+      <span class="text-green-500 font-semibold">{{ tasksService.completedTasks() }}</span>
+      <span [class]="settings.darkMode() ? 'text-gray-400' : 'text-gray-500'">/</span>
+      <span class="font-semibold">{{ tasksService.totalTasks() }}</span>
+      <span [class]="settings.darkMode() ? 'text-gray-400' : 'text-gray-500'">tasks</span>
+    </div>
+
+    <!-- Dark Mode Toggle -->
+    <button 
+      (click)="settings.toggleDarkMode()"
+      class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+      [class]="settings.darkMode() ? 'hover:bg-gray-700' : 'hover:bg-gray-200'">
+      <span class="text-xl">{{ settings.darkMode() ? '' : '' }}</span>
+    </button>
+
+    <!-- Notifications -->
+    <div class="relative">
+      <button 
+        (click)="toggleNotifications()"
+        class="p-2 rounded-full relative transition-colors"
+        [class]="settings.darkMode() ? 'hover:bg-gray-700' : 'hover:bg-gray-200'">
+        <span class="text-xl"></span>
+        @if (tasksService.pendingTasks() > 0) {
+          <span class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
+            {{ tasksService.pendingTasks() }}
+          </span>
+        }
+      </button>
+      
+      @if (showNotifications()) {
+        <div class="absolute right-0 top-12 w-72 rounded-xl shadow-2xl border z-50 overflow-hidden"
+             [class]="settings.darkMode() ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'">
+          <div class="p-4 border-b" [class]="settings.darkMode() ? 'border-gray-700' : 'border-gray-200'">
+            <h3 class="font-semibold">Notifications</h3>
+          </div>
+          <div class="max-h-64 overflow-auto">
+            @if (tasksService.pendingTasks() > 0) {
+              <div class="p-4 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer">
+                <p class="text-sm"> You have <strong>{{ tasksService.pendingTasks() }}</strong> pending tasks</p>
+              </div>
+            } @else {
+              <div class="p-4 text-center text-gray-500">
+                <p> All caught up!</p>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Profile -->
+    <div class="flex items-center gap-3 pl-4 border-l" 
+         [class]="settings.darkMode() ? 'border-gray-700' : 'border-gray-200'">
+      <div class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold">
+        {{ settings.userProfile().avatar }}
+      </div>
+      <div class="hidden md:block">
+        <p class="font-medium text-sm">{{ settings.userProfile().name }}</p>
+        <p class="text-xs" [class]="settings.darkMode() ? 'text-gray-400' : 'text-gray-500'">
+          {{ settings.userProfile().email }}
+        </p>
+      </div>
+    </div>
+  </div>
 </header>
